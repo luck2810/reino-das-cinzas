@@ -3,7 +3,8 @@ RC.jogador = (() => {
   const a = { x: 120, y: 470, vx: 0, vy: 0, w: 22, h: 46, dir: 1, noChao: true,
     estado: 'parado', fase: 0, movendo: 0, coiote: 0, buffer: 0, impacto: 0, t: 0 };
   const toca = s => a.x + a.w / 2 > s.x && a.x - a.w / 2 < s.x + s.w && a.y > s.y && a.y - a.h < s.y + s.h;
-  function iniciar(x = 120, y = 470, vida = 5) {
+  const max = () => RC.regiao.estado.guardiao ? 6 : 5;
+  function iniciar(x = 120, y = 470, vida = max()) {
     Object.assign(a, { vida, inv: 0, atordoado: 0, golpe: 0, recarga: 0, esquiva: 0, espera: 0, morte: 0, nGolpe: a.nGolpe || 0, energia: 0, escudo: false, aereo: true });
     Object.assign(a, { x, y, vx: 0, vy: 0, dir: 1, noChao: true, movendo: 0, coiote: 0, buffer: 0, impacto: 0 });
     if (x < 20 || x > RC.mundo.largura - 20 || RC.mundo.solidos.some(toca)) Object.assign(a, { x: 120, y: 470 });
@@ -25,7 +26,7 @@ RC.jogador = (() => {
     if (!a.atordoado) a.vx += Math.max(-passo, Math.min(passo, alvo - a.vx));
     a.coiote = a.noChao ? 0.1 : a.coiote - dt;
     a.buffer = e.apertou('pular') ? 0.12 : a.buffer - dt;
-    if (livre && a.buffer > 0 && a.coiote > 0) { a.vy = -570; a.buffer = a.coiote = 0; }
+    if (livre && a.buffer > 0 && a.coiote > 0) { a.vy = -590; a.buffer = a.coiote = 0; }
     if (a.noChao) a.aereo = true;
     else if (livre && a.buffer > 0 && a.coiote <= 0 && a.aereo && RC.habilidades.tem('salto')) { a.vy = -520; a.aereo = false; a.buffer = 0; }
     if (!e.segurando('pular') && a.vy < -200) a.vy = -200; // pulo curto
@@ -97,5 +98,5 @@ RC.jogador = (() => {
     }
     g.restore();
   }
-  return { a, ferir, areaGolpe, iniciar, atualizar, desenhar };
+  return { a, forca: () => RC.regiao.estado.colosso ? 2 : 1, custoCura: () => RC.regiao.estado.rainha ? 22 : 33, max, ferir, areaGolpe, iniciar, atualizar, desenhar };
 })();

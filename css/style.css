@@ -24,3 +24,8 @@ label{display:flex;gap:12px;align-items:center;justify-content:space-between;wid
 .agir[hidden]{display:none}
 .lamina,.escudo,.cura{position:absolute;top:70px;width:64px;height:64px;border-radius:50%;border:2px solid #8aa6c877;background:#070b1466;font-size:.9rem;text-align:center;touch-action:none}
 .cura{right:16px}.lamina{right:88px}.escudo{right:160px}.lamina[hidden],.escudo[hidden]{display:none}
+.atalhos{position:absolute;top:max(12px,env(safe-area-inset-top));right:110px;display:flex;gap:18px}
+.atalhos button{font-size:1.1rem}.mapa,.mapa svg{width:100%;flex:none}
+#ui:has(.painel h2){background:#04060bee}
+.agir{bottom:calc(188px + env(safe-area-inset-bottom))}
+@media (orientation:landscape){.agir{bottom:calc(24px + env(safe-area-inset-bottom))}}

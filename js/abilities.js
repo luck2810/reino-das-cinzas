@@ -12,10 +12,10 @@ RC.habilidades = (() => {
       e.hab.push(id); a.energia = 99; salvar = true; RC.regiao.avisar(texto);
     }
     if (en.apertou('habilidade') && tem('lamina') && a.energia >= 33) { a.energia -= 33; tiros.push({ x: a.x + a.dir * 20, y: a.y - 26, d: a.dir, vida: 0.7, acertos: new Set() }); }
-    if (en.apertou('curar') && a.noChao && a.vida < 5 && a.energia >= 33) { a.energia -= 33; a.vida++; RC.regiao.avisar('Ferida fechada'); }
+    if (en.apertou('curar') && a.noChao && a.vida < j.max() && a.energia >= j.custoCura()) { a.energia -= j.custoCura(); a.vida++; RC.regiao.avisar('Ferida fechada'); }
     for (const p of tiros) {
       p.vida -= dt; p.x += p.d * 620 * dt;
-      for (const i of RC.inimigos.lista) if (i.vida > 0 && !p.acertos.has(i) && Math.abs(i.x - p.x) < 28 && Math.abs((i.tipo === 'vigia' ? i.y : i.y - 16) - p.y) < 28) { p.acertos.add(i); i.vida -= 2; i.dano = 0.15; }
+      for (const i of RC.inimigos.lista) if (i.vida > 0 && !p.acertos.has(i) && Math.abs(i.x - p.x) < 28 && Math.abs((['vigia', 'medusa', 'olho'].includes(i.tipo) ? i.y : i.y - 16) - p.y) < 28) { p.acertos.add(i); i.vida -= 2; i.dano = 0.15; }
       if (!e.cristal && Math.abs(p.x - 1880) < 24) { e.cristal = true; salvar = true; p.vida = 0; RC.regiao.avisar('O cristal se partiu'); }
       if (RC.mundo.solidos.some(s => p.x > s.x && p.x < s.x + s.w && p.y > s.y && p.y < s.y + s.h)) p.vida = 0;
     }
@@ -41,5 +41,5 @@ RC.habilidades = (() => {
     const x = RC.render.margem() + 18, y = RC.render.margemY() + 76;
     g.fillStyle = '#28354d'; g.fillRect(x, y, 132, 5); g.fillStyle = '#8fd3ff'; g.fillRect(x, y, 132 * RC.jogador.a.energia / 99, 5);
   }
-  return { tem, atualizar, desenhar, desenharHud };
+  return { tiros, tem, atualizar, desenhar, desenharHud };
 })();

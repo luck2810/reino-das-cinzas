@@ -20,6 +20,13 @@ label{display:flex;gap:12px;align-items:center;justify-content:space-between;wid
 .pulo{right:max(12px,env(safe-area-inset-right));width:clamp(78px,21vw,92px);height:clamp(78px,21vw,92px);text-align:center;z-index:4}
 .golpe,.desvio{position:absolute;width:76px;height:76px;border-radius:50%;border:2px solid #8aa6c8aa;background:radial-gradient(circle at 35% 25%,#d6f4ff33 0 6%,transparent 7%),repeating-linear-gradient(135deg,#1d3852 0 3px,#10243a 3px 7px);box-shadow:inset 0 0 0 2px #07111fcc,inset 0 6px 10px #c9f2ff22,0 0 16px #4c9bd633,0 4px 0 #030811;text-align:center;font-size:1rem;touch-action:none;transition:filter .12s,transform .12s}
 .joystick:active,.pulo:active,.golpe:active,.desvio:active,.lamina:active,.escudo:active,.cura:active{filter:brightness(1.35);transform:translateY(3px);box-shadow:inset 0 0 0 2px #07111fcc,inset 0 2px 7px #020711aa,0 1px 0 #030811}
+.golpe,.desvio,.lamina,.escudo,.cura{isolation:isolate}
+.golpe .rotulo,.desvio .rotulo,.lamina .rotulo,.escudo .rotulo,.cura .rotulo{position:relative;z-index:1}
+.indicador-recarga{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:2;color:#fff;text-shadow:0 1px 3px #000,0 0 5px #000;font:700 clamp(.78rem,3.2vw,1rem)/1 Georgia,"Times New Roman",serif;pointer-events:none;white-space:nowrap}
+.recarregando{filter:brightness(.48) saturate(.75)}
+.recarregando::before{content:"";position:absolute;inset:-3px;border-radius:inherit;padding:3px;background:conic-gradient(var(--chama) calc((1 - var(--recarga,0))*360deg),#16263b 0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:recarga-brilho .8s linear infinite;pointer-events:none;z-index:3}
+.bloqueada{filter:brightness(.48) saturate(.55);color:#8190a4}
+@keyframes recarga-brilho{to{filter:hue-rotate(18deg)}}
 .golpe{right:calc(max(12px,env(safe-area-inset-right)) + clamp(78px,21vw,92px) + 12px);bottom:calc(46px + env(safe-area-inset-bottom));z-index:4}
 .desvio{right:max(20px,calc(env(safe-area-inset-right) + 8px));bottom:calc(154px + env(safe-area-inset-bottom));z-index:4}
 .agir{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));border-bottom-color:var(--chama)}

@@ -41,5 +41,24 @@ RC.habilidades = (() => {
     const x = RC.render.margem() + 18, y = RC.render.margemY() + 76;
     g.fillStyle = '#28354d'; g.fillRect(x, y, 132, 5); g.fillStyle = '#8fd3ff'; g.fillRect(x, y, 132 * RC.jogador.a.energia / 99, 5);
   }
-  return { tiros, tem, atualizar, desenhar, desenharHud };
+  function atualizarHud() {
+    const a = RC.jogador.a, energia = a.energia;
+    const definir = (seletor, restante, total, bloqueada = false) => {
+      const b = document.querySelector(seletor); if (!b) return;
+      const indicador = b.querySelector('.indicador-recarga');
+      const emRecarga = restante > 0.001;
+      b.classList.toggle('recarregando', emRecarga);
+      b.classList.toggle('bloqueada', bloqueada && !emRecarga);
+      b.dataset.cooldown = emRecarga ? restante.toFixed(2) : '';
+      b.style.setProperty('--recarga', total ? Math.max(0, Math.min(1, restante / total)) : 0);
+      if (indicador) indicador.textContent = emRecarga ? `${restante.toFixed(1)}s` : '';
+      b.setAttribute('aria-label', emRecarga ? `Recarga: ${restante.toFixed(1)} segundos` : bloqueada ? 'Indisponível' : 'Disponível');
+    };
+    definir('.golpe', a.recarga, RC.jogador.recargas.ataque);
+    definir('.desvio', a.espera, RC.jogador.recargas.esquiva);
+    definir('.lamina', 0, 0, tem('lamina') && energia < 33);
+    definir('.escudo', 0, 0, tem('escudo') && energia < 11);
+    definir('.cura', 0, 0, a.vida >= RC.jogador.max() || energia < RC.jogador.custoCura() || !a.noChao);
+  }
+  return { tiros, tem, atualizar, atualizarHud, desenhar, desenharHud };
 })();

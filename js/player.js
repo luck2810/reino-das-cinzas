@@ -1,4 +1,5 @@
 // Aren: física, colisão por eixo e animação vetorial.
+const RECARGAS = Object.freeze({ ataque: 0.36, esquiva: 0.65 });
 RC.jogador = (() => {
   const a = { x: 120, y: 470, vx: 0, vy: 0, w: 22, h: 46, dir: 1, noChao: true,
     estado: 'parado', fase: 0, movendo: 0, coiote: 0, buffer: 0, impacto: 0, ignorarPlataforma: 0, t: 0 };
@@ -14,8 +15,8 @@ RC.jogador = (() => {
     for (const k of ['inv', 'atordoado', 'golpe', 'recarga', 'esquiva', 'espera']) a[k] = Math.max(0, a[k] - dt);
     a.ignorarPlataforma = Math.max(0, a.ignorarPlataforma - dt);
     const livre = a.vida > 0 && !a.atordoado;
-    if (livre && e.apertou('atacar') && !a.recarga) { a.golpe = 0.18; a.recarga = 0.36; a.nGolpe++; }
-    if (livre && e.apertou('esquivar') && !a.espera) { a.esquiva = RC.habilidades.tem('investida') ? 0.26 : 0.18; a.espera = 0.65; }
+    if (livre && e.apertou('atacar') && !a.recarga) { a.golpe = 0.18; a.recarga = RECARGAS.ataque; a.nGolpe++; }
+    if (livre && e.apertou('esquivar') && !a.espera) { a.esquiva = RC.habilidades.tem('investida') ? 0.26 : 0.18; a.espera = RECARGAS.esquiva; }
     if (a.vida <= 0) a.morte += dt;
     a.escudo = livre && RC.habilidades.tem('escudo') && e.segurando('escudo') && a.energia >= 11;
     let eixo = !livre ? 0 : e.eixo || (e.segurando('dir') - e.segurando('esq'));
@@ -119,5 +120,5 @@ RC.jogador = (() => {
     }
     g.restore();
   }
-  return { a, forca: () => RC.regiao.estado.colosso ? 2 : 1, custoCura: () => RC.regiao.estado.rainha ? 22 : 33, max, ferir, areaGolpe, iniciar, atualizar, desenhar };
+  return { a, recargas: RECARGAS, forca: () => RC.regiao.estado.colosso ? 2 : 1, custoCura: () => RC.regiao.estado.rainha ? 22 : 33, max, ferir, areaGolpe, iniciar, atualizar, desenhar };
 })();

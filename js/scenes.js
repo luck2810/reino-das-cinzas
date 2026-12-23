@@ -71,6 +71,7 @@
     const barraSuperior = ui.el('div', '', 'barra-superior'); barraSuperior.append(b, atalhos);
     const toque = RC.toque();
       ui.raiz().replaceChildren(barraSuperior, ...toque, ...(toque.length ? [agir] : []), ui.el('p', toque.length ? '' : 'A/D move, Espaço pula, Baixo + Espaço desce andaimes, J ataca, Shift esquiva, E interage, Q cura, M mapa, I inventário.', 'dica'));
+    habilidades.atualizarHud();
   }
   function pausar() {
     if (jogador.a.vida <= 0) return;
@@ -91,7 +92,7 @@
       if (entrada.apertou('pausar')) pausado ? retomar() : pausar();
       if (pausado) return;
       if (caiu) return;
-      RC.fx.atualizar(dt); jogador.atualizar(dt); inimigos.atualizar(dt); if (habilidades.atualizar(dt)) gravar(); if (chefe.atualizar(dt)) gravar(); if (regiao.atualizar(dt, falar)) gravar(); seguir(dt); fundo(dt);
+      RC.fx.atualizar(dt); jogador.atualizar(dt); inimigos.atualizar(dt); if (habilidades.atualizar(dt)) gravar(); habilidades.atualizarHud(); if (chefe.atualizar(dt)) gravar(); if (regiao.atualizar(dt, falar)) gravar(); seguir(dt); fundo(dt);
       if (jogador.a.vida <= 0) {
         // grava já o renascimento, para que recarregar não trave o jogo
         salvar.salvarJogo({ ...regiao.estado, regiao: 'santuario', x: regiao.estado.descanso, y: 470, vida: jogador.max() });

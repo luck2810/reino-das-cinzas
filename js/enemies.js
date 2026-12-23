@@ -71,8 +71,9 @@ RC.inimigos = (() => {
     for (const i of lista) {
       if (i.fim > 0.5 || Math.abs(i.x - RC.jogador.a.x) > 1400) continue;
       g.save(); g.translate(i.x, i.y); g.globalAlpha = 1 - i.fim * 2; g.scale(i.dir * (1 + i.fim), 1 + i.fim);
-      const cor = i.dano > 0 ? '#e8f6ff' : '#05080f';
-      g.fillStyle = cor; g.strokeStyle = '#6f93bd'; g.lineWidth = 1.5; g.beginPath();
+      const cores = { saltador: '#493753', esporo: '#244d4c', besouro: '#3d354a', sombra: '#1d2949', olho: '#263d58', medusa: '#23495a', sentinela: '#3d465b', mineiro: '#4a3e43', rastejante: '#263f3b', vigia: '#263b57' };
+      const cor = i.dano > 0 ? '#e8f6ff' : (cores[i.tipo] || '#17253d');
+      g.fillStyle = cor; g.strokeStyle = '#89acd0'; g.lineWidth = 1.7; g.beginPath();
       if (i.tipo === 'saltador') {
         const h = i.y < 470 ? 40 : 24;
         g.moveTo(-18, -6); g.quadraticCurveTo(-14, -h, 0, -h); g.quadraticCurveTo(20, -h + 4, 20, -8); g.quadraticCurveTo(4, 0, -18, -6); g.fill(); g.stroke();
@@ -105,7 +106,15 @@ RC.inimigos = (() => {
         g.moveTo(0, -14); g.quadraticCurveTo(-18, -24 - asa, -38, -asa); g.quadraticCurveTo(-20, -4, -9, 6);
         g.quadraticCurveTo(0, 24, 9, 6); g.quadraticCurveTo(20, -4, 38, -asa); g.quadraticCurveTo(18, -24 - asa, 0, -14); g.fill(); g.stroke();
       }
-      g.fillStyle = '#8fd3ff'; const y = ['vigia', 'medusa', 'olho'].includes(i.tipo) ? -2 : -16;
+      // Detalhes secundários tornam cada família reconhecível mesmo à distância.
+      g.save(); g.globalAlpha *= 0.8; g.strokeStyle = '#b9e6ff88'; g.lineWidth = 1;
+      if (i.tipo === 'besouro') { g.beginPath(); g.moveTo(5, -29); g.lineTo(12, -17); g.lineTo(6, -6); g.stroke(); g.beginPath(); g.arc(17, -20, 4, 0, 7); g.stroke(); }
+      if (i.tipo === 'sentinela') { g.fillStyle = '#d8b879'; g.fillRect(27, -23, 7, 5); g.beginPath(); g.moveTo(-5, -38); g.lineTo(3, -31); g.stroke(); }
+      if (i.tipo === 'mineiro') { g.strokeStyle = '#e9c879'; g.beginPath(); g.arc(0, -31, 15, Math.PI, 0); g.stroke(); g.fillStyle = '#f1d78b'; g.beginPath(); g.arc(7, -42, 3, 0, 7); g.fill(); }
+      if (i.tipo === 'esporo' || i.tipo === 'medusa') { g.fillStyle = '#8fe0d8aa'; g.beginPath(); g.arc(0, -20, 4 + Math.sin(i.t * 4) * 1.5, 0, 7); g.fill(); }
+      if (i.tipo === 'sombra') { g.strokeStyle = '#7f93ff88'; g.beginPath(); g.moveTo(-8, -42); g.lineTo(0, -32); g.lineTo(8, -42); g.stroke(); }
+      g.restore();
+      g.fillStyle = i.dano > 0 ? '#ffffff' : '#8fd3ff'; const y = ['vigia', 'medusa', 'olho'].includes(i.tipo) ? -2 : -16;
       for (const x of [5, 14]) { g.beginPath(); g.ellipse(x - (y === -2 ? 9 : 0), y, 2, 3.5, 0, 0, 7); g.fill(); }
       g.restore();
     }

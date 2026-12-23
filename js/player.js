@@ -81,6 +81,12 @@ RC.jogador = (() => {
       g.beginPath(); g.moveTo(lado ? -3 : 3, -16); g.quadraticCurveTo(passo * 0.4 + 4, -9 - sobe, passo, -2 - sobe); g.stroke();
     }
     g.translate(corre ? 3 : 0, -balanco); g.rotate(corre ? 0.12 : 0);
+    // Corpo, ombreiras e cachecol: volume separado para a silhueta não parecer um único bloco.
+    g.fillStyle = '#13243b'; g.strokeStyle = '#6f93bd'; g.lineWidth = 1.3;
+    g.beginPath(); g.moveTo(-8, -31); g.quadraticCurveTo(0, -38, 9, -31); g.lineTo(13, -12);
+    g.quadraticCurveTo(5, -7, 0, -10); g.quadraticCurveTo(-6, -7, -13, -12); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#375777'; g.beginPath(); g.ellipse(-10, -27, 5, 3, -0.4, 0, 7); g.ellipse(10, -27, 5, 3, 0.4, 0, 7); g.fill();
+    g.strokeStyle = '#a9d9ee'; g.lineWidth = 1; g.beginPath(); g.moveTo(-5, -21); g.lineTo(5, -21); g.moveTo(-3, -16); g.lineTo(3, -16); g.stroke();
     // espada nas costas
     g.strokeStyle = '#9fc4e8'; g.lineWidth = 3; if (!a.golpe) { g.beginPath(); g.moveTo(9, -34); g.lineTo(-17, -9); g.stroke(); }
     // capa: a cauda reage à velocidade e à queda
@@ -91,13 +97,15 @@ RC.jogador = (() => {
     g.quadraticCurveTo(-13 - vento / 2, -10 - ergue, -17 - vento, -9 - ergue);
     g.quadraticCurveTo(-12 - vento / 3, -22 - ergue / 2, -7, -31); g.fill(); g.stroke();
     // máscara: lua rachada com uma única crista curva
-    g.fillStyle = '#e8edf4'; g.beginPath(); g.moveTo(-10, -42);
+    const mascara = g.createLinearGradient(0, -70, 0, -28); mascara.addColorStop(0, '#ffffff'); mascara.addColorStop(0.7, '#e8edf4'); mascara.addColorStop(1, '#a9bbd0');
+    g.fillStyle = mascara; g.beginPath(); g.moveTo(-10, -42);
     g.bezierCurveTo(-11, -52, -3, -55, 1, -55); g.quadraticCurveTo(-1, -66, -14, -68);
     g.quadraticCurveTo(7, -72, 9, -53); g.bezierCurveTo(17, -47, 14, -35, 5, -29);
     g.quadraticCurveTo(-7, -30, -10, -42); g.fill();
     g.fillStyle = '#05080f';
     for (const [x, rx] of [[1, 2.4], [10, 1.8]]) { g.beginPath(); g.ellipse(x, -42, rx, a.t % 4 > 3.88 ? 0.6 : 4.5, 0.15, 0, 7); g.fill(); }
     g.strokeStyle = '#5aa9e6'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(5, -54); g.lineTo(3, -50); g.lineTo(6, -47); g.stroke();
+    g.strokeStyle = '#7aa6cc'; g.lineWidth = 1; g.beginPath(); g.moveTo(-8, -38); g.quadraticCurveTo(0, -34, 7, -38); g.stroke();
     if (a.golpe) { // lâmina em arco
       const p = 1 - a.golpe / 0.18, ang = -1.5 + p * 2.3;
       g.strokeStyle = '#e8f6ff'; g.lineWidth = 3; g.beginPath(); g.moveTo(8, -26); g.lineTo(8 + Math.cos(ang) * 40, -26 + Math.sin(ang) * 40); g.stroke();

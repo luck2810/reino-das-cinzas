@@ -1,17 +1,18 @@
 // Aren: física, colisão por eixo e animação vetorial.
 RC.jogador = (() => {
   const a = { x: 120, y: 470, vx: 0, vy: 0, w: 22, h: 46, dir: 1, noChao: true,
-    estado: 'parado', fase: 0, movendo: 0, coiote: 0, buffer: 0, impacto: 0, t: 0 };
+    estado: 'parado', fase: 0, movendo: 0, coiote: 0, buffer: 0, impacto: 0, ignorarPlataforma: 0, t: 0 };
   const toca = s => a.x + a.w / 2 > s.x && a.x - a.w / 2 < s.x + s.w && a.y > s.y && a.y - a.h < s.y + s.h;
   const max = () => RC.regiao.estado.guardiao ? 6 : 5;
   function iniciar(x = 120, y = 470, vida = max()) {
     Object.assign(a, { vida, inv: 0, atordoado: 0, golpe: 0, recarga: 0, esquiva: 0, espera: 0, morte: 0, nGolpe: a.nGolpe || 0, energia: 0, escudo: false, aereo: true });
-    Object.assign(a, { x, y, vx: 0, vy: 0, dir: 1, noChao: true, movendo: 0, coiote: 0, buffer: 0, impacto: 0 });
+    Object.assign(a, { x, y, vx: 0, vy: 0, dir: 1, noChao: true, movendo: 0, coiote: 0, buffer: 0, impacto: 0, ignorarPlataforma: 0 });
     if (x < 20 || x > RC.mundo.largura - 20 || RC.mundo.solidos.some(toca)) Object.assign(a, { x: 120, y: 470 });
   }
   function atualizar(dt) {
     const e = RC.entrada;
     for (const k of ['inv', 'atordoado', 'golpe', 'recarga', 'esquiva', 'espera']) a[k] = Math.max(0, a[k] - dt);
+    a.ignorarPlataforma = Math.max(0, a.ignorarPlataforma - dt);
     const livre = a.vida > 0 && !a.atordoado;
     if (livre && e.apertou('atacar') && !a.recarga) { a.golpe = 0.18; a.recarga = 0.36; a.nGolpe++; }
     if (livre && e.apertou('esquivar') && !a.espera) { a.esquiva = RC.habilidades.tem('investida') ? 0.26 : 0.18; a.espera = 0.65; }
@@ -30,6 +31,11 @@ RC.jogador = (() => {
     if (a.noChao) a.aereo = true;
     else if (livre && a.buffer > 0 && a.coiote <= 0 && a.aereo && RC.habilidades.tem('salto')) { a.vy = -520; a.aereo = false; a.buffer = 0; }
     if (!e.segurando('pular') && a.vy < -200) a.vy = -200; // pulo curto
+    // Baixo + pulo desce voluntariamente de um andaime one-way.
+    if (a.noChao && e.segurando('baixo') && e.apertou('pular')) {
+      const plataforma = RC.mundo.solidos.find(s => s.oneWay && Math.abs(a.y - s.y) < 2 && a.x + a.w / 2 > s.x && a.x - a.w / 2 < s.x + s.w);
+      if (plataforma) { a.y += 7; a.vy = 90; a.noChao = false; a.coiote = 0; a.ignorarPlataforma = 0.16; }
+    }
     a.vy = Math.min(a.vy + 1500 * dt, 760);
 
     if (a.esquiva) { a.vx = a.dir * 520; a.vy = 0; }
@@ -46,7 +52,7 @@ RC.jogador = (() => {
     for (const s of RC.mundo.solidos) if (toca(s) && !(s.veu && a.esquiva && RC.habilidades.tem('investida'))) {
       if (s.oneWay) {
         // Andaimes só capturam o jogador quando os pés cruzam o topo durante a queda.
-        if (a.vy <= 0 || pesAnterior > s.y || a.y < s.y) continue;
+        if (a.ignorarPlataforma || a.vy <= 0 || pesAnterior > s.y || a.y < s.y) continue;
         a.y = s.y; a.noChao = true; a.vy = 0; continue;
       }
       if (a.vy > 0) { a.y = s.y; a.noChao = true; } else a.y = s.y + s.h + a.h;

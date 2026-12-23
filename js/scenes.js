@@ -15,7 +15,7 @@
       ui.botao('Continuar', () => RC.ir('santuario'), !salvar.jogo),
       ui.botao('Configurações', () => ui.configuracoes(principal)),
       ui.botao('Controles', () => ui.mostrar(ui.el('h2', 'Controles'),
-        ui.el('p', 'A/D ou setas movem. Espaço pula. J ataca. K usa habilidade. Shift esquiva. Esc pausa.'),
+        ui.el('p', 'A/D ou setas movem. Espaço pula. Baixo + Espaço desce andaimes. J ataca. K usa habilidade. Shift esquiva. Esc pausa.'),
         ui.el('p', 'Nesta etapa estão ativos mover, pular, atacar, esquivar e pausar.'), ui.botao('Voltar', principal))));
   }
   function comecar() {
@@ -69,7 +69,7 @@
     agir.addEventListener('click', () => setTimeout(() => entrada.soltar('interagir'), 50));
     const b = ui.botao('Pausar', pausar); b.className = 'canto';
     const toque = RC.toque();
-    ui.raiz().replaceChildren(b, atalhos, ...toque, ...(toque.length ? [agir] : []), ui.el('p', toque.length ? '' : 'A/D move, Espaço pula, J ataca, Shift esquiva, E interage, Q cura, M mapa, I inventário.', 'dica'));
+      ui.raiz().replaceChildren(b, atalhos, ...toque, ...(toque.length ? [agir] : []), ui.el('p', toque.length ? '' : 'A/D move, Espaço pula, Baixo + Espaço desce andaimes, J ataca, Shift esquiva, E interage, Q cura, M mapa, I inventário.', 'dica'));
   }
   function pausar() {
     if (jogador.a.vida <= 0) return;

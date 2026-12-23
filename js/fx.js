@@ -9,7 +9,7 @@ RC.fx = (() => {
   }
   function foto() {
     const a = RC.jogador.a, e = RC.regiao.estado, chefes = [RC.chefe, RC.minas, RC.cidade, RC.coracao].map(m => m.c);
-    return { golpe: a.nGolpe, vida: a.vida, esquiva: a.esquiva > 0, subiu: a.vy < -450, tiros: RC.habilidades.tiros.length,
+    return { golpe: a.nGolpe, vida: a.vida, esquiva: a.esquiva > 0, subiu: a.vy < -450, pousou: a.impacto > 0, tiros: RC.habilidades.tiros.length,
       itens: e.itens.length + e.hab.length, inimigos: RC.inimigos.lista.map(i => [i, i.vida]), chefes: chefes.map(c => c.vida), luta: chefes.findIndex(c => c.ativo) };
   }
   function atualizar(dt) {
@@ -19,6 +19,7 @@ RC.fx = (() => {
       if (agora.golpe > antes.golpe) s.efeito('espada');
       if (agora.esquiva && !antes.esquiva) s.efeito('esquiva');
       if (agora.subiu && !antes.subiu) s.efeito('pulo');
+      if (agora.pousou && !antes.pousou) explodir(a.x, a.y, 10);
       if (agora.tiros > antes.tiros) s.efeito('lamina');
       if (agora.itens > antes.itens) { s.efeito('item'); explodir(a.x, a.y - 30, 20); }
       if (agora.vida < antes.vida) { s.efeito('dano'); explodir(a.x, a.y - 25, 14); tremor = 0.25; }
@@ -33,7 +34,8 @@ RC.fx = (() => {
   const deslocar = () => RC.salvar.config.tremor && tremor ? (Math.random() - 0.5) * tremor * 40 : 0;
   function desenhar(g) {
     if (!RC.salvar.config.particulas) return;
-    g.fillStyle = '#e8f6ff'; for (const f of faiscas) g.fillRect(f.x - 2, f.y - 2, 4, 4);
+    for (const f of faiscas) { g.globalAlpha = Math.max(0, Math.min(1, f.t * 4)); g.fillStyle = f.vy < 0 ? '#d8f4ff' : '#8fb7d3'; g.beginPath(); g.arc(f.x, f.y, 1.5 + f.t * 3, 0, 7); g.fill(); }
+    g.globalAlpha = 1;
   }
   return { faiscas, atualizar, desenhar, deslocar, reiniciar() { antes = null; tremor = 0; faiscas.length = 0; } };
 })();

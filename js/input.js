@@ -1,7 +1,7 @@
 // Teclas viram ações; o toque usará as mesmas ações na Etapa 2.
 RC.entrada = (() => {
   const mapa = { KeyA: 'esq', ArrowLeft: 'esq', KeyD: 'dir', ArrowRight: 'dir', Space: 'pular',
-    KeyJ: 'atacar', KeyK: 'habilidade', KeyQ: 'curar', KeyM: 'mapa', KeyI: 'inventario', KeyS: 'escudo', ArrowDown: 'escudo', ShiftLeft: 'esquivar', ShiftRight: 'esquivar', Escape: 'pausar', KeyE: 'interagir', KeyW: 'interagir', ArrowUp: 'interagir' };
+    KeyJ: 'atacar', KeyK: 'habilidade', KeyQ: 'curar', KeyM: 'mapa', KeyI: 'inventario', KeyS: 'escudo', ArrowDown: 'baixo', ShiftLeft: 'esquivar', ShiftRight: 'esquivar', Escape: 'pausar', KeyE: 'interagir', KeyW: 'interagir', ArrowUp: 'interagir' };
   const ativas = new Set(), novas = new Set();
   const apertar = a => { if (!ativas.has(a)) novas.add(a); ativas.add(a); };
   const soltar = a => ativas.delete(a);

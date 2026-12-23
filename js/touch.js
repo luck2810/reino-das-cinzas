@@ -24,6 +24,7 @@ RC.toque = () => {
     b.onpointerup = b.onpointercancel = ev => { if (b.hasPointerCapture?.(ev.pointerId)) b.releasePointerCapture(ev.pointerId); e.soltar(a); };
     return b;
   };
-  return [base, pulo, acao('Atacar', 'atacar', 'golpe'), acao('Esquivar', 'esquivar', 'desvio'),
-    acao('Lâmina', 'habilidade', 'lamina'), acao('Escudo', 'escudo', 'escudo'), acao('Curar', 'curar', 'cura')];
+  const habilidades = RC.ui.el('div', '', 'habilidades');
+  habilidades.append(acao('Lâmina', 'habilidade', 'lamina'), acao('Escudo', 'escudo', 'escudo'), acao('Curar', 'curar', 'cura'));
+  return [base, pulo, acao('Atacar', 'atacar', 'golpe'), acao('Esquivar', 'esquivar', 'desvio'), habilidades];
 };

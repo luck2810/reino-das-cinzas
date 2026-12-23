@@ -68,8 +68,9 @@
     const agir = ui.botao('', () => entrada.apertar('interagir')); agir.className = 'agir'; agir.hidden = true;
     agir.addEventListener('click', () => setTimeout(() => entrada.soltar('interagir'), 50));
     const b = ui.botao('Pausar', pausar); b.className = 'canto';
+    const barraSuperior = ui.el('div', '', 'barra-superior'); barraSuperior.append(b, atalhos);
     const toque = RC.toque();
-      ui.raiz().replaceChildren(b, atalhos, ...toque, ...(toque.length ? [agir] : []), ui.el('p', toque.length ? '' : 'A/D move, Espaço pula, Baixo + Espaço desce andaimes, J ataca, Shift esquiva, E interage, Q cura, M mapa, I inventário.', 'dica'));
+      ui.raiz().replaceChildren(barraSuperior, ...toque, ...(toque.length ? [agir] : []), ui.el('p', toque.length ? '' : 'A/D move, Espaço pula, Baixo + Espaço desce andaimes, J ataca, Shift esquiva, E interage, Q cura, M mapa, I inventário.', 'dica'));
   }
   function pausar() {
     if (jogador.a.vida <= 0) return;

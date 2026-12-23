@@ -37,11 +37,18 @@ RC.jogador = (() => {
 
     a.x += a.vx * dt;
     for (const s of RC.mundo.solidos) if (toca(s) && !(s.veu && a.esquiva && RC.habilidades.tem('investida'))) {
+      if (s.oneWay) continue;
       a.x = a.vx > 0 ? s.x - a.w / 2 : s.x + s.w + a.w / 2; a.vx = 0;
     }
     const queda = a.vy;
+    const pesAnterior = a.y;
     a.y += a.vy * dt; a.noChao = false;
     for (const s of RC.mundo.solidos) if (toca(s) && !(s.veu && a.esquiva && RC.habilidades.tem('investida'))) {
+      if (s.oneWay) {
+        // Andaimes só capturam o jogador quando os pés cruzam o topo durante a queda.
+        if (a.vy <= 0 || pesAnterior > s.y || a.y < s.y) continue;
+        a.y = s.y; a.noChao = true; a.vy = 0; continue;
+      }
       if (a.vy > 0) { a.y = s.y; a.noChao = true; } else a.y = s.y + s.h + a.h;
       a.vy = 0;
     }

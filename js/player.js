@@ -1,24 +1,24 @@
 // Aren: física, colisão por eixo e animação vetorial.
-const RECARGAS = Object.freeze({ ataque: 0.36, esquiva: 0.65 });
+const RECARGAS = Object.freeze({ ataque: 0.36, esquiva: 0.65, investida: 1, salto: 0.8, lamina: 0.8, escudo: 1, cura: 1.4 });
 RC.jogador = (() => {
   const a = { x: 120, y: 470, vx: 0, vy: 0, w: 22, h: 46, dir: 1, noChao: true,
     estado: 'parado', fase: 0, movendo: 0, coiote: 0, buffer: 0, impacto: 0, ignorarPlataforma: 0, t: 0 };
   const toca = s => a.x + a.w / 2 > s.x && a.x - a.w / 2 < s.x + s.w && a.y > s.y && a.y - a.h < s.y + s.h;
   const max = () => RC.regiao.estado.guardiao ? 6 : 5;
   function iniciar(x = 120, y = 470, vida = max()) {
-    Object.assign(a, { vida, inv: 0, atordoado: 0, golpe: 0, recarga: 0, esquiva: 0, espera: 0, morte: 0, nGolpe: a.nGolpe || 0, energia: 0, escudo: false, aereo: true });
+    Object.assign(a, { vida, inv: 0, atordoado: 0, golpe: 0, recarga: 0, esquiva: 0, espera: 0, recargaInvestida: 0, recargaSalto: 0, recargaLamina: 0, recargaEscudo: 0, recargaCura: 0, saltoAr: 0, morte: 0, nGolpe: a.nGolpe || 0, energia: 0, escudo: false, aereo: true });
     Object.assign(a, { x, y, vx: 0, vy: 0, dir: 1, noChao: true, movendo: 0, coiote: 0, buffer: 0, impacto: 0, ignorarPlataforma: 0 });
     if (x < 20 || x > RC.mundo.largura - 20 || RC.mundo.solidos.some(toca)) Object.assign(a, { x: 120, y: 470 });
   }
   function atualizar(dt) {
     const e = RC.entrada;
-    for (const k of ['inv', 'atordoado', 'golpe', 'recarga', 'esquiva', 'espera']) a[k] = Math.max(0, a[k] - dt);
+    for (const k of ['inv', 'atordoado', 'golpe', 'recarga', 'esquiva', 'espera', 'recargaInvestida', 'recargaSalto', 'recargaEscudo', 'saltoAr']) a[k] = Math.max(0, a[k] - dt);
     a.ignorarPlataforma = Math.max(0, a.ignorarPlataforma - dt);
     const livre = a.vida > 0 && !a.atordoado;
     if (livre && e.apertou('atacar') && !a.recarga) { a.golpe = 0.18; a.recarga = RECARGAS.ataque; a.nGolpe++; }
-    if (livre && e.apertou('esquivar') && !a.espera) { a.esquiva = RC.habilidades.tem('investida') ? 0.26 : 0.18; a.espera = RECARGAS.esquiva; }
+    if (livre && e.apertou('esquivar') && !a.espera && !a.recargaInvestida) { a.esquiva = RC.habilidades.tem('investida') ? 0.26 : 0.18; a.espera = RECARGAS.esquiva; if (RC.habilidades.tem('investida')) a.recargaInvestida = RECARGAS.investida; }
     if (a.vida <= 0) a.morte += dt;
-    a.escudo = livre && RC.habilidades.tem('escudo') && e.segurando('escudo') && a.energia >= 11;
+    a.escudo = livre && RC.habilidades.tem('escudo') && !a.recargaEscudo && e.segurando('escudo') && a.energia >= 11;
     let eixo = !livre ? 0 : e.eixo || (e.segurando('dir') - e.segurando('esq'));
     a.movendo = eixo ? a.movendo + dt : 0; a.t += dt;
     if (eixo) a.dir = Math.sign(eixo);
@@ -30,7 +30,7 @@ RC.jogador = (() => {
     a.buffer = e.apertou('pular') ? 0.12 : a.buffer - dt;
     if (livre && a.buffer > 0 && a.coiote > 0) { a.vy = -590; a.buffer = a.coiote = 0; }
     if (a.noChao) a.aereo = true;
-    else if (livre && a.buffer > 0 && a.coiote <= 0 && a.aereo && RC.habilidades.tem('salto')) { a.vy = -520; a.aereo = false; a.buffer = 0; }
+    else if (livre && a.buffer > 0 && a.coiote <= 0 && a.aereo && !a.recargaSalto && RC.habilidades.tem('salto')) { a.vy = -520; a.aereo = false; a.recargaSalto = RECARGAS.salto; a.saltoAr = 0.22; a.buffer = 0; }
     if (!e.segurando('pular') && a.vy < -200) a.vy = -200; // pulo curto
     // Baixo + pulo desce voluntariamente de um andaime one-way.
     if (a.noChao && e.segurando('baixo') && e.apertou('pular')) {
@@ -67,7 +67,7 @@ RC.jogador = (() => {
   }
   function ferir(origem) {
     if (a.inv || a.esquiva || a.vida <= 0) return;
-    if (a.escudo && a.energia >= 11) { a.energia -= 11; a.inv = 0.6; return; }
+    if (a.escudo && a.energia >= 11) { a.energia -= 11; a.inv = 0.6; a.recargaEscudo = RECARGAS.escudo; return; }
     a.vida--; a.inv = 1.1; a.atordoado = 0.22; a.golpe = 0;
     a.vx = (a.x < origem ? -1 : 1) * 290; a.vy = -280;
   }
@@ -79,6 +79,7 @@ RC.jogador = (() => {
     g.save(); g.translate(a.x, a.y); g.scale(a.dir * (1 + achata), 1 - achata);
     g.lineCap = 'round';
     if (a.esquiva) { g.fillStyle = '#8fd3ff44'; g.beginPath(); g.ellipse(-30, -28, 36, 12, 0, 0, 7); g.fill(); }
+    if (a.saltoAr > 0) { g.strokeStyle = '#d8f4ffcc'; g.lineWidth = 2; for (const x of [-9, 0, 9]) { g.beginPath(); g.moveTo(x, -3); g.quadraticCurveTo(x * 1.5, 8, x * 0.65, 17); g.stroke(); } g.strokeStyle = '#8fd3ffaa'; g.beginPath(); g.arc(0, 9, 15, 0.15, 2.98); g.stroke(); }
     if (a.vida <= 0) { g.globalAlpha = Math.max(0, 1 - a.morte * 0.8); g.rotate(-Math.min(1.45, a.morte * 4)); }
     else if (a.inv && Math.floor(a.inv * 14) % 2) g.globalAlpha = 0.35;
     if (a.atordoado) g.rotate(-0.3); g.strokeStyle = '#02040a'; g.lineWidth = 5;

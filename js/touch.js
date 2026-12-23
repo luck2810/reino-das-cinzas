@@ -15,7 +15,8 @@ RC.toque = () => {
   const parar = ev => { if (ev.pointerId === id) { id = null; e.eixo = 0; pino.style.transform = ''; } };
   base.onpointerdown = ev => { id = ev.pointerId; base.setPointerCapture(id); mover(ev); };
   base.onpointermove = mover; base.onpointerup = base.onpointercancel = parar;
-  const pulo = RC.ui.botao('Pular'); pulo.className = 'pulo';
+  const pulo = RC.ui.botao(''); pulo.className = 'pulo';
+  pulo.append(RC.ui.el('span', 'Pular', 'rotulo'), RC.ui.el('span', '', 'indicador-recarga'));
   pulo.onpointerdown = ev => { pulo.setPointerCapture(ev.pointerId); e.apertar('pular'); };
   pulo.onpointerup = pulo.onpointercancel = ev => { if (pulo.hasPointerCapture?.(ev.pointerId)) pulo.releasePointerCapture(ev.pointerId); e.soltar('pular'); };
   const acao = (nome, a, classe) => {

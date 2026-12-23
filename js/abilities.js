@@ -11,11 +11,12 @@ RC.habilidades = (() => {
     for (const [id, x, y, texto] of ALTARES) if (!tem(id) && (id !== 'escudo' || e.cristal) && Math.abs(a.x - x) < 26 && Math.abs(a.y - y) < 30) {
       e.hab.push(id); a.energia = 99; salvar = true; RC.regiao.avisar(texto);
     }
-    if (en.apertou('habilidade') && tem('lamina') && a.energia >= 33) { a.energia -= 33; tiros.push({ x: a.x + a.dir * 20, y: a.y - 26, d: a.dir, vida: 0.7, acertos: new Set() }); }
-    if (en.apertou('curar') && a.noChao && a.vida < j.max() && a.energia >= j.custoCura()) { a.energia -= j.custoCura(); a.vida++; RC.regiao.avisar('Ferida fechada'); }
+    for (const k of ['recargaLamina', 'recargaCura']) a[k] = Math.max(0, (a[k] || 0) - dt);
+    if (en.apertou('habilidade') && tem('lamina') && !a.recargaLamina && a.energia >= 33) { a.energia -= 33; a.recargaLamina = j.recargas.lamina; tiros.push({ x: a.x + a.dir * 20, y: a.y - 26, d: a.dir, vida: 0.7, acertos: new Set() }); }
+    if (en.apertou('curar') && !a.recargaCura && a.noChao && a.vida < j.max() && a.energia >= j.custoCura()) { a.energia -= j.custoCura(); a.vida++; a.recargaCura = j.recargas.cura; RC.regiao.avisar('Ferida fechada'); }
     for (const p of tiros) {
       p.vida -= dt; p.x += p.d * 620 * dt;
-      for (const i of RC.inimigos.lista) if (i.vida > 0 && !p.acertos.has(i) && Math.abs(i.x - p.x) < 28 && Math.abs((['vigia', 'medusa', 'olho'].includes(i.tipo) ? i.y : i.y - 16) - p.y) < 28) { p.acertos.add(i); i.vida -= 2; i.dano = 0.15; }
+      for (const i of RC.inimigos.lista) if (i.vida > 0 && !p.acertos.has(i) && Math.abs(i.x - p.x) < 28 && Math.abs((['vigia', 'medusa', 'olho'].includes(i.tipo) ? i.y : i.y - 16) - p.y) < 28) { p.acertos.add(i); i.vida -= 2; i.dano = 0.15; RC.inimigos.sangrar(i.x, i.y - 16, i.vida <= 0 ? 12 : 6); if (i.vida <= 0) RC.inimigos.dividir(i); }
       if (!e.cristal && Math.abs(p.x - 1880) < 24) { e.cristal = true; salvar = true; p.vida = 0; RC.regiao.avisar('O cristal se partiu'); }
       if (RC.mundo.solidos.some(s => p.x > s.x && p.x < s.x + s.w && p.y > s.y && p.y < s.y + s.h)) p.vida = 0;
     }
@@ -55,10 +56,11 @@ RC.habilidades = (() => {
       b.setAttribute('aria-label', emRecarga ? `Recarga: ${restante.toFixed(1)} segundos` : bloqueada ? 'Indisponível' : 'Disponível');
     };
     definir('.golpe', a.recarga, RC.jogador.recargas.ataque);
-    definir('.desvio', a.espera, RC.jogador.recargas.esquiva);
-    definir('.lamina', 0, 0, tem('lamina') && energia < 33);
-    definir('.escudo', 0, 0, tem('escudo') && energia < 11);
-    definir('.cura', 0, 0, a.vida >= RC.jogador.max() || energia < RC.jogador.custoCura() || !a.noChao);
+    definir('.desvio', Math.max(a.espera, a.recargaInvestida || 0), tem('investida') ? RC.jogador.recargas.investida : RC.jogador.recargas.esquiva);
+    definir('.pulo', a.recargaSalto || 0, RC.jogador.recargas.salto, tem('salto') && !a.aereo);
+    definir('.lamina', a.recargaLamina || 0, RC.jogador.recargas.lamina, tem('lamina') && energia < 33);
+    definir('.escudo', a.recargaEscudo || 0, RC.jogador.recargas.escudo, tem('escudo') && energia < 11);
+    definir('.cura', a.recargaCura || 0, RC.jogador.recargas.cura, a.vida >= RC.jogador.max() || energia < RC.jogador.custoCura() || !a.noChao);
   }
   return { tiros, tem, atualizar, atualizarHud, desenhar, desenharHud };
 })();

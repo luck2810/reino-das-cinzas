@@ -1,21 +1,23 @@
 // Dois comportamentos: rastejante patrulha; vigia alado paira e mergulha.
 RC.inimigos = (() => {
-  const lista = [], esporos = [];
+  const lista = [], esporos = [], sangue = [];
   const novo = (tipo, x, y, min, max) => ({ tipo, x, y, x0: x, y0: y, min, max, dir: -1, vida: tipo === 'vigia' || tipo === 'medusa' ? 3 : tipo === 'sentinela' ? 5 : tipo === 'sombra' ? 6 : tipo === 'olho' ? 4 : tipo === 'besouro' ? 4 : 3, vy: 0,
-    golpe: 0, dano: 0, recuo: 0, t: x % 7, fim: 0 });
+    golpe: 0, dano: 0, recuo: 0, t: x % 7, fim: 0, partes: [] });
   function iniciar(spawns) {
-    lista.length = 0; esporos.length = 0;
+    lista.length = 0; esporos.length = 0; sangue.length = 0;
     lista.push(...spawns.map(p => novo(...p)));
   }
   function atualizar(dt) {
     const j = RC.jogador, a = j.a, golpe = j.areaGolpe();
+    for (const p of sangue) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 900 * dt; p.t -= dt; if (p.y >= 470) { p.y = 470; p.vy *= -0.2; p.vx *= 0.7; } }
+    for (let n = sangue.length - 1; n >= 0; n--) if (sangue[n].t <= 0) sangue.splice(n, 1);
     for (const p of esporos) {
       p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.g ?? 900) * dt; if (p.t !== undefined && (p.t -= dt) < 0) p.y = 999;
       if (Math.hypot(a.x - p.x, a.y - 24 - p.y) < 22) { j.ferir(p.x); p.y = 999; }
     }
     for (let n = esporos.length - 1; n >= 0; n--) if (esporos[n].y > 470) esporos.splice(n, 1);
     for (const i of lista) {
-      if (i.vida <= 0) { i.fim += dt; continue; }
+      if (i.vida <= 0) { i.fim += dt; for (const p of i.partes) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 1500 * dt; p.r += p.vr * dt; if (p.y > 470) { p.y = 470; p.vy *= -0.18; p.vx *= 0.82; } } continue; }
       i.t += dt; i.dano -= dt;
       const dx = a.x - i.x, dy = a.y - 25 - i.y, d = Math.hypot(dx, dy) || 1;
       if (i.recuo) { i.x += i.recuo * dt; i.recuo *= 0.85; if (Math.abs(i.recuo) < 10) i.recuo = 0; }
@@ -62,14 +64,18 @@ RC.inimigos = (() => {
         a.energia = Math.min(99, a.energia + 11); i.golpe = golpe.id;
         // a carapaça do besouro rebate golpes pela frente
         if (i.tipo === 'besouro' && a.dir === -i.dir) { a.vx = -a.dir * 220; continue; }
-        i.vida -= j.forca(); i.dano = 0.15; i.recuo = a.dir * 320;
+        i.vida -= j.forca(); i.dano = 0.15; i.recuo = a.dir * 320; espirrar(i.x, i.y - 16, i.vida <= 0 ? 12 : 6); if (i.vida <= 0) dividir(i);
       } else if (Math.abs(a.x - i.x) < 28 && a.y > topo && a.y - a.h < base) j.ferir(i.x);
     }
   }
+  function espirrar(x, y, n) { for (let k = 0; k < n && sangue.length < 90; k++) { const r = Math.random() * 6.28, v = 45 + Math.random() * 180; sangue.push({ x, y, vx: Math.cos(r) * v, vy: Math.sin(r) * v - 90, t: 0.3 + Math.random() * 0.35 }); } }
+  function dividir(i) { if (i.partes.length) return; i.partes = [{ x: i.x - 7, y: i.y - 18, vx: -90, vy: -260, r: 0, vr: -5 }, { x: i.x + 7, y: i.y - 18, vx: 90, vy: -220, r: 0, vr: 5 }]; }
   function desenhar(g) {
     g.fillStyle = '#8fe0d8'; for (const p of esporos) { g.beginPath(); g.arc(p.x, p.y, 7, 0, 7); g.fill(); }
+    g.fillStyle = '#b83b4b'; for (const p of sangue) { g.globalAlpha = Math.max(0, p.t * 2.5); g.beginPath(); g.arc(p.x, p.y, 1.5 + p.t * 2, 0, 7); g.fill(); } g.globalAlpha = 1;
     for (const i of lista) {
       if (i.fim > 0.5 || Math.abs(i.x - RC.jogador.a.x) > 1400) continue;
+      if (i.vida <= 0) { for (const p of i.partes) { g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = '#702d43'; g.strokeStyle = '#c56b79'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-10, 0); g.lineTo(0, -14); g.lineTo(10, 0); g.lineTo(0, 7); g.closePath(); g.fill(); g.stroke(); g.restore(); } continue; }
       g.save(); g.translate(i.x, i.y); g.globalAlpha = 1 - i.fim * 2; g.scale(i.dir * (1 + i.fim), 1 + i.fim);
       const cores = { saltador: '#493753', esporo: '#244d4c', besouro: '#3d354a', sombra: '#1d2949', olho: '#263d58', medusa: '#23495a', sentinela: '#3d465b', mineiro: '#4a3e43', rastejante: '#263f3b', vigia: '#263b57' };
       const cor = i.dano > 0 ? '#e8f6ff' : (cores[i.tipo] || '#17253d');
@@ -119,5 +125,5 @@ RC.inimigos = (() => {
       g.restore();
     }
   }
-  return { lista, iniciar, atualizar, desenhar };
+  return { lista, iniciar, atualizar, desenhar, sangrar: espirrar, dividir };
 })();

@@ -48,9 +48,9 @@ RC.chefe = (() => {
 
     const alto = c.ato === 'investida' ? 62 : 135, g = j.areaGolpe();
     if (g && c.golpe !== g.id && g.x < c.x + 48 && g.x + g.w > c.x - 48 && g.y + g.h > 470 - alto) {
-      c.golpe = g.id; c.vida -= j.forca(); c.dano = 0.12; a.energia = Math.min(99, a.energia + 11);
+      c.golpe = g.id; c.vida -= j.forca(); c.dano = 0.12; RC.inimigos.sangrar(c.x, 355, c.vida <= 0 ? 18 : 8); a.energia = Math.min(99, a.energia + 11);
     }
-    for (const p of RC.habilidades.tiros) if (!c.acertos.has(p) && Math.abs(p.x - c.x) < 48 && p.y > 470 - alto) { c.acertos.add(p); c.vida -= 2; c.dano = 0.12; }
+    for (const p of RC.habilidades.tiros) if (!c.acertos.has(p) && Math.abs(p.x - c.x) < 48 && p.y > 470 - alto) { c.acertos.add(p); c.vida -= 2; c.dano = 0.12; RC.inimigos.sangrar(c.x, 350, c.vida <= 0 ? 18 : 8); }
     if (Math.abs(a.x - c.x) < 50 && a.y > 470 - alto) j.ferir(c.x);
 
     if (c.fase === 1 && c.vida <= MAX / 2) { c.fase = 2; c.vez = 0; trocar('pausa', 1.6); raizes.length = 0; RC.regiao.avisar('As raízes despertam em fúria'); }

@@ -38,8 +38,8 @@ RC.minas = (() => {
     for (const p of pedras) { p.t += dt; p.y = p.t < 0.7 ? -60 : (p.t - 0.7) * 800; if (Math.abs(a.x - p.x) < 28 && Math.abs(a.y - 25 - p.y) < 40) j.ferir(p.x); }
     for (let n = ondas.length - 1; n >= 0; n--) if (ondas[n].x < ESQ || ondas[n].x > DIR) ondas.splice(n, 1);
     for (let n = pedras.length - 1; n >= 0; n--) if (pedras[n].y > 470) pedras.splice(n, 1);
-    if (g && c.golpe !== g.id && g.x < c.x + 55 && g.x + g.w > c.x - 55 && g.y + g.h > 320) { c.golpe = g.id; c.vida -= j.forca(); c.dano = 0.12; a.energia = Math.min(99, a.energia + 11); }
-    for (const p of RC.habilidades.tiros) if (!c.acertos.has(p) && Math.abs(p.x - c.x) < 55 && p.y > 320) { c.acertos.add(p); c.vida -= 2; c.dano = 0.12; }
+    if (g && c.golpe !== g.id && g.x < c.x + 55 && g.x + g.w > c.x - 55 && g.y + g.h > 320) { c.golpe = g.id; c.vida -= j.forca(); c.dano = 0.12; RC.inimigos.sangrar(c.x, 370, c.vida <= 0 ? 18 : 8); a.energia = Math.min(99, a.energia + 11); }
+    for (const p of RC.habilidades.tiros) if (!c.acertos.has(p) && Math.abs(p.x - c.x) < 55 && p.y > 320) { c.acertos.add(p); c.vida -= 2; c.dano = 0.12; RC.inimigos.sangrar(c.x, 360, c.vida <= 0 ? 18 : 8); }
     if (Math.abs(a.x - c.x) < 58 && a.y > 340) j.ferir(c.x);
     if (c.vida <= 0 && a.vida > 0) {
       e.colosso = true; c.ativo = false; ondas.length = pedras.length = 0; a.vida = j.max(); R.reconstruir();

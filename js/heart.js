@@ -35,8 +35,8 @@ RC.coracao = (() => {
     for (const o of orbes) { o.t -= dt; o.x += o.vx * dt; o.y += o.vy * dt; if (o.y > 450) o.vy = -Math.abs(o.vy); if (Math.hypot(a.x - o.x, a.y - 24 - o.y) < 24) { j.ferir(o.x); o.t = 0; } }
     for (const [lista, fica] of [[veias, v => v.t < 1.3], [pulsos, p => p.x > 19970], [orbes, o => o.t > 0]]) for (let n = lista.length - 1; n >= 0; n--) if (!fica(lista[n])) lista.splice(n, 1);
     // o coração pende baixo o bastante para a espada alcançar do chão
-    if (g && c.golpe !== g.id && g.x < X + 60 && g.x + g.w > X - 60 && g.y < 440) { c.golpe = g.id; c.vida -= j.forca(); c.dano = 0.12; a.energia = Math.min(99, a.energia + 11); }
-    for (const p of RC.habilidades.tiros) if (!c.acertos.has(p) && Math.abs(p.x - X) < 60 && p.y > 240) { c.acertos.add(p); c.vida -= 2; c.dano = 0.12; }
+    if (g && c.golpe !== g.id && g.x < X + 60 && g.x + g.w > X - 60 && g.y < 440) { c.golpe = g.id; c.vida -= j.forca(); c.dano = 0.12; RC.inimigos.sangrar(X, 340, c.vida <= 0 ? 24 : 10); a.energia = Math.min(99, a.energia + 11); }
+    for (const p of RC.habilidades.tiros) if (!c.acertos.has(p) && Math.abs(p.x - X) < 60 && p.y > 240) { c.acertos.add(p); c.vida -= 2; c.dano = 0.12; RC.inimigos.sangrar(X, 340, c.vida <= 0 ? 24 : 10); }
     if (Math.abs(a.x - X) < 50 && a.y > 360) j.ferir(X);
     if (c.vida <= 0 && a.vida > 0) {
       e.fim = c.final = true; c.ativo = false; veias.length = orbes.length = pulsos.length = 0; a.vida = j.max(); R.reconstruir(); R.avisar('O Coração silencia'); return true;

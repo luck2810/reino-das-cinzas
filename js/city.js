@@ -44,8 +44,8 @@ RC.cidade = (() => {
     for (let n = bolhas.length - 1; n >= 0; n--) if (bolhas[n].t > 4) bolhas.splice(n, 1);
     for (let n = mares.length - 1; n >= 0; n--) if (mares[n].d > 0 ? mares[n].x > DIR : mares[n].x < ESQ) mares.splice(n, 1);
     const acerta = (x, y, w, h) => x < c.x + 40 && x + w > c.x - 40 && y < c.y + 60 && y + h > c.y - 60;
-    if (g && c.golpe !== g.id && acerta(g.x, g.y, g.w, g.h)) { c.golpe = g.id; c.vida -= j.forca(); c.dano = 0.12; a.energia = Math.min(99, a.energia + 11); }
-    for (const p of RC.habilidades.tiros) if (!c.acertos.has(p) && acerta(p.x - 8, p.y - 8, 16, 16)) { c.acertos.add(p); c.vida -= 2; c.dano = 0.12; }
+    if (g && c.golpe !== g.id && acerta(g.x, g.y, g.w, g.h)) { c.golpe = g.id; c.vida -= j.forca(); c.dano = 0.12; RC.inimigos.sangrar(c.x, c.y - 35, c.vida <= 0 ? 18 : 8); a.energia = Math.min(99, a.energia + 11); }
+    for (const p of RC.habilidades.tiros) if (!c.acertos.has(p) && acerta(p.x - 8, p.y - 8, 16, 16)) { c.acertos.add(p); c.vida -= 2; c.dano = 0.12; RC.inimigos.sangrar(c.x, c.y - 35, c.vida <= 0 ? 18 : 8); }
     if (acerta(a.x - 11, a.y - 46, 22, 46)) j.ferir(c.x);
     if (c.vida <= 0 && a.vida > 0) {
       e.rainha = true; c.ativo = false; bolhas.length = mares.length = 0; a.vida = j.max(); R.reconstruir();

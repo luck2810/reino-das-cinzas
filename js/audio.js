@@ -1,6 +1,6 @@
 // Áudio sintetizado (Web Audio): efeitos, ambiente por região e tensão nos chefes.
 RC.som = (() => {
-  let ctx, mestre, fundo, grave, relogio = 0, nota = 0;
+  let ctx, mestre, fundo, grave, relogio = 0, nota = 0, tituloRelogio = 0, tituloNota = 0;
   const api = { tocados: 0, get estado() { return ctx?.state; } };
   // raiz (Hz) e escala de cada região
   const TEMAS = [[0, 110], [5900, 98], [9200, 82], [12900, 92], [16900, 73]], ESCALA = [1, 1.2, 1.5, 1.8, 2, 2.4];
@@ -54,6 +54,18 @@ RC.som = (() => {
     relogio = luta ? 0.28 : 1.6 + Math.random();
     const f = raiz * ESCALA[luta ? [0, 2, 1, 2][nota++ % 4] : Math.floor(Math.random() * ESCALA.length)] * (luta ? 1 : 2);
     tom(f, f * 0.995, luta ? 0.25 : 2.2, luta ? 'triangle' : 'sine', luta ? 0.09 : 0.05);
+  };
+  const TEMA_TITULO = [220, 261.63, 293.66, 349.23, 329.63, 293.66, 261.63, 196, 220, 261.63, 293.66, 392, 349.23, 293.66, 261.63, 220];
+  api.titulo = (dt, reiniciar = false) => {
+    if (reiniciar) { tituloRelogio = 0; tituloNota = 0; return; }
+    if (!ctx || ctx.state !== 'running') return;
+    tituloRelogio -= dt;
+    if (tituloRelogio > 0) return;
+    const n = tituloNota++ % TEMA_TITULO.length, f = TEMA_TITULO[n], fimFrase = n === 7 || n === 15;
+    tituloRelogio = fimFrase ? 0.48 : 0.3;
+    tom(f, f * 1.005, fimFrase ? 0.42 : 0.24, 'sine', 0.075);
+    if (n % 4 === 0) tom(f / 2, f / 2, 0.48, 'triangle', 0.045);
+    if (fimFrase) tom(f * 1.5, f * 1.5, 0.65, 'sine', 0.035);
   };
   for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, ligar);
   document.addEventListener('visibilitychange', () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume(); });

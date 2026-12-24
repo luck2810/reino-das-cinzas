@@ -23,7 +23,7 @@
     RC.ir('santuario');
     if (!ok) ui.raiz().append(ui.el('p', 'O navegador bloqueou o salvamento. O progresso não será mantido.', 'dica'));
   }
-  RC.registrar('menu', { entrar() { camera = 0; principal(); }, atualizar(dt) { camera += 8 * dt; fundo(dt); RC.som.musica(dt, 0, false); }, desenhar: pintar });
+  RC.registrar('menu', { entrar() { camera = 0; RC.som.titulo(0, true); principal(); }, atualizar(dt) { camera += 8 * dt; fundo(dt); RC.som.titulo(dt); }, desenhar: pintar });
 
   const { jogador, mundo, inimigos, regiao, habilidades, chefe, menus } = RC;
   let pausado = false;

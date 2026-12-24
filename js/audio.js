@@ -22,10 +22,28 @@ RC.som = (() => {
     g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(forca, t + 0.015); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
     o.connect(g).connect(mestre); o.start(t); o.stop(t + dur + 0.02); api.tocados++;
   }
+  function ruido(dur = 0.12, forca = 0.12, filtro = 900) {
+    if (!ctx || ctx.state !== 'running') return;
+    const total = Math.max(1, Math.floor(ctx.sampleRate * dur)), buffer = ctx.createBuffer(1, total, ctx.sampleRate), dados = buffer.getChannelData(0);
+    for (let n = 0; n < total; n++) dados[n] = (Math.random() * 2 - 1) * (1 - n / total);
+    const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime;
+    src.buffer = buffer; f.type = 'bandpass'; f.frequency.value = filtro; f.Q.value = 0.8; g.gain.setValueAtTime(forca, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); src.connect(f).connect(g).connect(mestre); src.start(t); src.stop(t + dur); api.tocados++;
+  }
+  function acorde(notas, dur = 0.45, forma = 'sine', forca = 0.12) { notas.forEach((f, n) => setTimeout(() => tom(f, f * 1.01, dur, forma, forca), n * 70)); }
   api.efeito = nome => ({
-    espada: () => tom(900, 180, 0.12, 'triangle'), acerto: () => tom(240, 70, 0.14, 'square', 0.15), dano: () => tom(180, 45, 0.35, 'sawtooth', 0.25),
-    pulo: () => tom(260, 520, 0.12, 'sine', 0.12), esquiva: () => tom(600, 120, 0.2, 'sine', 0.14), lamina: () => tom(500, 1400, 0.25, 'triangle'),
-    item: () => [660, 880, 1320].forEach((f, n) => setTimeout(() => tom(f, f, 0.35), n * 90)), cura: () => tom(330, 660, 0.5)
+    espada: () => { tom(980, 180, 0.12, 'triangle', 0.16); ruido(0.08, 0.06, 2200); },
+    acerto: () => { tom(240, 70, 0.14, 'square', 0.15); ruido(0.06, 0.08, 1100); },
+    dano: () => { tom(180, 45, 0.35, 'sawtooth', 0.25); ruido(0.16, 0.1, 320); },
+    morte: () => { tom(220, 55, 0.42, 'sawtooth', 0.22); ruido(0.25, 0.13, 180); },
+    passo: () => { tom(72, 48, 0.08, 'sine', 0.07); ruido(0.045, 0.035, 180); },
+    matar: () => acorde([260, 390, 580], 0.18, 'triangle', 0.12),
+    chefeDano: () => { tom(110, 55, 0.3, 'square', 0.18); ruido(0.18, 0.12, 260); },
+    chefeGuardiao: () => acorde([110, 165, 220, 330], 0.55, 'sawtooth', 0.14),
+    chefeColosso: () => { tom(70, 35, 0.8, 'square', 0.22); ruido(0.55, 0.16, 130); acorde([98, 147], 0.45, 'triangle', 0.1); },
+    chefeRainha: () => acorde([196, 247, 330, 494], 0.65, 'sine', 0.13),
+    chefeCoracao: () => { acorde([73, 110, 146, 220, 293], 0.8, 'triangle', 0.13); ruido(0.6, 0.12, 500); },
+    pulo: () => tom(260, 520, 0.12, 'sine', 0.12), esquiva: () => tom(600, 120, 0.2, 'sine', 0.14), lamina: () => { tom(500, 1400, 0.25, 'triangle'); ruido(0.12, 0.05, 1800); },
+    item: () => acorde([660, 880, 1320], 0.35, 'sine', 0.1), cura: () => acorde([330, 440, 660], 0.5, 'sine', 0.1)
   })[nome]?.();
   // chamado a cada passo: notas esparsas sobre um bordão grave
   api.musica = (dt, x, luta) => {
